@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ポケモン図鑑</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="pokedex-container">
+        <header class="pokedex-header">
+            <h1>ポケモン図鑑</h1>
+            <p class="subtitle">PokeAPI データベース</p>
+        </header>
+
+        <div class="controls-container">
+            <div class="view-toggle">
+                <button onclick="showListView()" class="toggle-btn" id="list-view-btn">一覧表示</button>
+                <button onclick="showSearchView()" class="toggle-btn active" id="search-view-btn">検索</button>
+                <button onclick="showGamesView()" class="toggle-btn" id="games-view-btn">ゲーム</button>
+            </div>
+            <div class="ruby-toggle">
+                <button onclick="toggleRuby()" class="ruby-toggle-btn" id="ruby-toggle-btn">
+                    <span class="toggle-icon">あ</span>
+                    <span class="toggle-text">ひらがな表示</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="search-section" id="search-section">
+            <div class="search-box">
+                <input type="text" id="pokemon-search" placeholder="ポケモン名または図鑑番号を入力 (例: ピカチュウ, pikachu, 25)">
+                <button onclick="searchPokemon()" class="search-btn">検索</button>
+            </div>
+        </div>
+
+        <div id="list-view" class="list-view" style="display: none;">
+            <div class="list-controls">
+                <div class="generation-filter">
+                    <label>世代:</label>
+                    <select id="generation-select" onchange="filterByGeneration()">
+                        <option value="all">全て</option>
+                        <option value="1">第1世代 (1-151)</option>
+                        <option value="2">第2世代 (152-251)</option>
+                        <option value="3">第3世代 (252-386)</option>
+                        <option value="4">第4世代 (387-493)</option>
+                        <option value="5">第5世代 (494-649)</option>
+                        <option value="6">第6世代 (650-721)</option>
+                        <option value="7">第7世代 (722-809)</option>
+                        <option value="8">第8世代 (810-905)</option>
+                    </select>
+                </div>
+                <div class="load-info">
+                    <span id="load-status">準備完了</span>
+                </div>
+            </div>
+            <div id="pokemon-grid" class="pokemon-grid">
+                <!-- ポケモンカードがここに表示されます -->
+            </div>
+            <div class="load-more-container">
+                <button onclick="loadMorePokemon()" class="load-more-btn" id="load-more-btn">さらに読み込む</button>
+            </div>
+        </div>
+
+        <div id="games-view" class="games-view" style="display: none;">
+            <div class="games-container">
+                <div class="games-header">
+                    <h2 class="games-title">カタカナ学習ゲーム</h2>
+                    <p class="games-subtitle">すきな ゲームを えらんでね！</p>
+                </div>
+
+                <div class="games-grid">
+                    <div class="game-card" onclick="showQuizView()">
+                        <div class="game-icon">🎯</div>
+                        <h3 class="game-name">カタカナクイズ</h3>
+                        <p class="game-description">ポケモンの なまえを あててね！<br>3つの むずかしさから えらべるよ。</p>
+                        <button class="game-play-btn">あそぶ</button>
+                    </div>
+
+                    <div class="game-card" onclick="showForestView()">
+                        <div class="game-icon">🌳</div>
+                        <h3 class="game-name">なまえの森</h3>
+                        <p class="game-description">もりで カタカナを あつめて<br>ポケモンを つかまえよう！</p>
+                        <button class="game-play-btn">ぼうけんする</button>
+                    </div>
+
+                    <div class="game-card" onclick="showEggView()">
+                        <div class="game-icon">🥚</div>
+                        <h3 class="game-name">カタカナ・タマゴ</h3>
+                        <p class="game-description">カタカナパズルを といて<br>タマゴから ポケモンを うまれさせよう！</p>
+                        <button class="game-play-btn">タマゴをもらう</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="quiz-view" class="quiz-view" style="display: none;">
+            <div class="quiz-container">
+                <button onclick="showGamesView()" class="back-to-games-btn">← ゲームせんたく</button>
+                <div class="quiz-header">
+                    <h2 class="quiz-title">ポケモン カタカナクイズ</h2>
+                    <div class="quiz-score">
+                        <span class="score-label">れんぞくせいかい：</span>
+                        <span class="score-value" id="quiz-score">0</span>
+                    </div>
+                </div>
+
+                <div class="quiz-difficulty">
+                    <label>むずかしさ：</label>
+                    <select id="difficulty-select" onchange="changeDifficulty()">
+                        <option value="easy">かんたん（3つからえらぶ）</option>
+                        <option value="normal" selected>ふつう（5つからえらぶ）</option>
+                        <option value="hard">むずかしい（もじをうつ）</option>
+                    </select>
+                </div>
+
+                <div id="quiz-content" class="quiz-content">
+                    <div class="quiz-start">
+                        <p class="quiz-instruction">ポケモンのなまえを あててね！</p>
+                        <button onclick="startQuiz()" class="quiz-start-btn">クイズをはじめる</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="forest-view" class="forest-view" style="display: none;">
+            <div class="forest-container">
+                <button onclick="showGamesView()" class="back-to-games-btn forest-back-btn">← ゲームせんたく</button>
+                <div class="forest-header">
+                    <h2 class="forest-title">なまえの森</h2>
+                    <div class="forest-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">なかまのかず：</span>
+                            <span class="stat-value" id="caught-pokemon-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="forest-target">
+                    <p class="target-label">つぎのなかま</p>
+                    <div class="target-pokemon" id="target-pokemon">
+                        <div class="target-image" id="target-image"></div>
+                        <div class="target-name" id="target-name-display"></div>
+                    </div>
+                </div>
+
+                <div class="collected-letters">
+                    <p class="collected-label">あつめたもじ</p>
+                    <div class="letter-slots" id="letter-slots"></div>
+                </div>
+
+                <div class="forest-map" id="forest-map">
+                    <p class="forest-instruction">もりの中の カタカナを さがそう！</p>
+                    <button onclick="startForestGame()" class="forest-start-btn">ぼうけんを はじめる</button>
+                </div>
+
+                <div class="forest-pokedex">
+                    <button onclick="toggleForestPokedex()" class="pokedex-toggle-btn">なかまずかん</button>
+                    <div id="forest-pokedex-list" class="pokedex-list" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="egg-view" class="egg-view" style="display: none;">
+            <div class="egg-container">
+                <button onclick="showGamesView()" class="back-to-games-btn egg-back-btn">← ゲームせんたく</button>
+                <div class="egg-header">
+                    <h2 class="egg-title">カタカナ・タマゴ</h2>
+                    <div class="egg-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">うまれたポケモン：</span>
+                            <span class="stat-value" id="hatched-pokemon-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="egg-game-area" class="egg-game-area">
+                    <div class="egg-start-screen">
+                        <div class="egg-icon">🥚</div>
+                        <p class="egg-instruction">カタカナパズルで ポケモンを うまれさせよう！</p>
+                        <button onclick="startEggGame()" class="egg-start-btn">タマゴを もらう</button>
+                    </div>
+                </div>
+
+                <div class="egg-collection">
+                    <button onclick="toggleEggCollection()" class="collection-toggle-btn">うまれたポケモン</button>
+                    <div id="egg-collection-list" class="collection-list" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="pokedex-display" class="pokedex-display">
+            <div class="welcome-message">
+                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Pikachu">
+                <p>ポケモンを検索してください</p>
+                <div class="example-searches">
+                    <p>試してみよう：</p>
+                    <button onclick="quickSearch('pikachu')" class="quick-btn">ピカチュウ</button>
+                    <button onclick="quickSearch('charizard')" class="quick-btn">リザードン</button>
+                    <button onclick="quickSearch('eevee')" class="quick-btn">イーブイ</button>
+                    <button onclick="quickSearch('mew')" class="quick-btn">ミュウ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
